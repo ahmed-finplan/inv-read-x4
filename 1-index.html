@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; worker-src blob:; connect-src 'self' https://generativelanguage.googleapis.com https://cdn.jsdelivr.net blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>قراءة الفواتير وتحليلها</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%2314285a%27/%3E%3Crect x=%2716%27 y=%2712%27 width=%2732%27 height=%2740%27 rx=%274%27 fill=%27%23d4a72c%27/%3E%3Cpath d=%27M22 24h20M22 32h20M22 40h12%27 stroke=%27%2314285a%27 stroke-width=%273%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="brand">قراءة الفواتير وتحليلها</div><div class="sub">ارفع الفواتير (PDF أو صور) وخذ جدولاً جاهزاً في Excel</div></header>
+<main>
+<section class="card" id="c-key"><h2>١. مفتاح القراءة الذكية (مجاني)</h2>
+<div class="row"><input id="key" type="password" placeholder="الصق المفتاح هنا" autocomplete="off" spellcheck="false"><button id="keysave" class="btn">حفظ</button><label class="chk"><input type="checkbox" id="keyrem"> تذكّر المفتاح على هذا الجهاز</label></div>
+<div class="hint" id="keystate"></div>
+<div class="hint">المفتاح مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. بشكل افتراضي يُحفظ المفتاح لهذه الجلسة فقط ويُمسح عند إغلاق الصفحة.</div>
+<details><summary>إعدادات اختيارية</summary>
+<div class="row"><label>اسم شركتك أو رقمها الضريبي (لتحديد مبيعات/مشتريات):</label><input id="me" type="text" placeholder="اختياري"></div>
+<div class="row"><label>الفاصل بين كل طلبين (ثانية):</label><input id="gap" type="number" min="1" max="60" value="5" style="width:80px"><span class="hint">زوّده لو ظهرت رسائل حد الاستخدام.</span></div>
+</details></section>
+<section class="card" id="c-up"><h2>٢. ارفع الملفات</h2>
+<div id="drop" class="drop" tabindex="0"><div class="big">اسحب الفواتير هنا أو اضغط للاختيار</div><div class="hint">PDF وصور (JPG/PNG) وكشف الحساب البنكي (PDF أو Excel). من ٣٠ إلى ١٠٠ ملف وأكثر دفعة واحدة. ملف PDF واحد ممكن يحتوي أكثر من فاتورة.</div></div>
+<input id="file" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.xlsx,.xls,.csv,image/*,application/pdf" hidden>
+<div class="row"><button id="start" class="btn pri" disabled>ابدأ القراءة</button><button id="pause" class="btn" disabled>إيقاف مؤقت</button><button id="retry" class="btn" disabled>إعادة المحاولة للمتعثر</button><button id="clear" class="btn" disabled>مسح الكل</button></div>
+<div id="prog" class="prog" hidden><div class="bar"><i id="barfill"></i></div><div id="progtxt" class="hint"></div><div id="progmsg" class="msg"></div></div>
+<div id="flist" class="flist"></div>
+</section>
+<section class="card" id="c-res" hidden><h2>٣. النتائج</h2>
+<div id="stats" class="stats"></div>
+<div class="row"><button id="export" class="btn pri">تصدير إلى Excel</button><span class="hint">أربع شيتات: ملخص الفواتير، البنود، الملاحظات، كشف البنك.</span></div>
+<nav id="tabs" class="tabs"><button data-t="sum" class="on">ملخص الفواتير</button><button data-t="items">البنود</button><button data-t="issues">الملاحظات والمراجعة</button><button data-t="bank">كشف البنك</button></nav>
+<div id="tab-sum" class="tw"></div><div id="tab-items" class="tw" hidden></div><div id="tab-issues" class="tw" hidden></div><div id="tab-bank" class="tw" hidden></div>
+<div class="hint">الخانات المظلّلة بالأصفر قراءتها غير مؤكدة. يمكنك تعديل أي خانة في الملخص وتتحدث الفحوصات مباشرة. هذه المرحلة تحليل فقط، لا يتم ترحيل أي شيء.</div>
+</section>
+</main>
+<footer>إعداد: أحمد المغازي ومحمد اللواتي</footer>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@e965/xlsx@0.20.3/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz" crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body></html>
